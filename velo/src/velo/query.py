@@ -19,8 +19,6 @@ logger = logging.getLogger(__name__)
 TITLES = {"station": "Station", "hour": "Heure", "weekday": "Jour", "day": "Date"}
 
 GroupKey = tuple[object, str]
-
-
 @dataclass
 class Accumulator:
     """Sommes nécessaires au calcul des métriques d'un groupe."""

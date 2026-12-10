@@ -6,7 +6,9 @@ import time
 
 from velo.alerts import compute_alerts, format_alerts
 from velo.config import Config, check_minimum, network_folder, resolve
-from velo.display import clear_screen, table
+from rich.live import Live
+from rich.text import Text
+from velo.display import table
 from velo.errors import VeloError
 from velo.favorites import HEADERS, favorite_rows, load_favorites
 from velo.gbfs import fetch_snapshot
@@ -63,24 +65,24 @@ def run(args: argparse.Namespace, config: Config) -> int:
     previous: dict[str, StationStatus] = {}
     error = ""
     try:
-        while True:
-            next_update = time.monotonic() + interval
-            while (remaining := next_update - time.monotonic()) > 0:
-                clear_screen()
-                screen = render(
-                    name, snapshot, stations, previous, favorites, config, remaining, error
-                )
-                print(screen)
-                time.sleep(min(1.0, remaining))
-            try:
-                new_snapshot = fetch_snapshot(config["network"]["gbfs_url"])
-            except VeloError as exc:
-                logger.info("Tableau de bord : %s", exc)
-                error = str(exc)
-                continue
-            previous = {status.station_id: status for status in snapshot.statuses}
-            snapshot = new_snapshot
-            error = ""
+        with Live(screen=True, auto_refresh=False) as live:
+            while True:
+                next_update = time.monotonic() + interval
+                while (remaining := next_update - time.monotonic()) > 0:
+                    screen = render(
+                        name, snapshot, stations, previous, favorites, config, remaining, error
+                    )
+                    live.update(Text(screen), refresh=True)
+                    time.sleep(min(1.0, remaining))
+                try:
+                    new_snapshot = fetch_snapshot(config["network"]["gbfs_url"])
+                except VeloError as exc:
+                    logger.info("Tableau de bord : %s", exc)
+                    error = str(exc)
+                    continue
+                previous = {status.station_id: status for status in snapshot.statuses}
+                snapshot = new_snapshot
+                error = ""
     except KeyboardInterrupt:
         print("\nTableau de bord fermé.")
     return 0
