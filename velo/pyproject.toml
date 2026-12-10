@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Outil en ligne de commande pour les vélos en libre-service (GBFS)"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["pyyaml>=6.0"]
+dependencies = [
+    "pyyaml>=6.0",
+    "rich>=15.0.0",
+]
 
 [project.scripts]
 velo = "velo.cli:main"
